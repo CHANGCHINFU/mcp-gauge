@@ -35,7 +35,7 @@ Set your 4 stop-loss points, then delegate 100% to AI agents with zero trust and
 | [`GET /v2/trust`](https://api.truthbear.co/v2/trust) · [`/v2/trust.json`](https://api.truthbear.co/v2/trust.json) | Free | Public trust & accuracy ledger + Bitcoin OTS verification |
 | [`GET /v2/verify.json`](https://api.truthbear.co/v2/verify.json) | Free | Live window proof (`base_l2_tx_hash`, OTS block) |
 
-Gate parameters: `domains` = `ALL` or a comma list of `C0`..`C7` (default `ALL`); `veto_on` = `RED` (default: `YELLOW` → `REDUCE`, `RED` → `HALT`) or `YELLOW` (`YELLOW` or `RED` → `HALT`); `max_stale_sec` default `4500`; `fail_mode` = `open` (default: stale → `ALLOW` with `fail_safe_cutoff: true`, the bot decouples) or `closed` (stale → `HALT`).
+Gate parameters: `domains` = `ALL` or a comma list of `C0`..`C7` (default `ALL`); `veto_on` = `RED` (default: `YELLOW` → `REDUCE`, `RED` → `HALT`) or `YELLOW` (`YELLOW` or `RED` → `HALT`); `max_stale_sec` default `4500`; `fail_mode` = `closed` (default). Live endpoint always enforces fail-safe `HALT` with `fail_safe_cutoff: true` and `charged: false` whenever signal data is stale or unavailable, including when `fail_mode=open` is passed.
 
 Domains: `C0` Macro & Sovereign Rates · `C1` Energy & Commodities · `C2` Supply Chain, Trade & Hydrology · `C3` Equities, Credit & 24/7 Shadow · `C4` Crypto, DeFi & 8-Chain Flow · `C5` Open-Circuit Domain · `C6` Geopolitics, Sanctions & Hazards · `C7` Corroboration-Only Domain.
 
