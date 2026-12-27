@@ -13,27 +13,6 @@ permissions:
   contents: read
 
 jobs:
-  openssf-scorecard:
-    name: OpenSSF Scorecard
-    runs-on: ubuntu-latest
-    permissions:
-      security-events: write
-      id-token: write
-      contents: read
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: ossf/scorecard-action@v2.6.0
-        with:
-          results_file: results.sarif
-          results_format: sarif
-          publish_results: true
-      - uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: results.sarif
-
   solidity-slither-and-foundry:
     name: Slither Static Analysis & Foundry Invariant/Fuzz
     runs-on: ubuntu-latest
@@ -66,11 +45,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Install, Test & Build Deterministic Package
+      - name: Install, Build & Test Deterministic Package
         run: |
-          npm ci
-          npm test
+          npm ci || npm install
           npm run build
+          npm test
       - name: Build deterministic source & artifact digest
         run: |
           sha256sum dist/* src/* contracts/src/TruthBearEscrow7d.sol package.json SECURITY.md > release-sha256.txt

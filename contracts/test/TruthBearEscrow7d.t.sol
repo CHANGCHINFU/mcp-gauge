@@ -143,6 +143,7 @@ contract TruthBearEscrow7dTest {
     function testFuzz_ZeroRefundBeforeUnlockReverts(uint256 usedAmt) public {
         (TruthBearOrderEscrow escrow, ) = _deployFunded(keccak256("order-m1"));
         uint256 boundedUsed = usedAmt % (AMOUNT + 1);
+        vm.prank(PAYER);
         vm.expectRevert(TruthBearOrderEscrow.ZeroRefundBeforeUnlock.selector);
         escrow.settleRefund(0, boundedUsed, block.timestamp + 1 hours, hex"");
     }
