@@ -225,9 +225,8 @@ Yes. Download the OpenTimestamps attestation via `gauge_anchor` and verify with 
 ## Links
 
 - Website: [truthbear.co](https://truthbear.co)
-- Front desk: [gauge-frontdesk.zeabur.app](https://gauge-frontdesk.zeabur.app)
+- Quickstart: [api.truthbear.co/v2/quickstart](https://api.truthbear.co/v2/quickstart?format=html)
 - API discovery: `https://api.truthbear.co/.well-known/x402`, `/llms.txt`
-- Smithery: [smithery.ai/servers/a98741263/mcp-gauge](https://smithery.ai/servers/a98741263/mcp-gauge)
 - GitHub: [CHANGCHINFU/mcp-gauge](https://github.com/CHANGCHINFU/mcp-gauge)
 
 MIT · AEML-DS Vanished-Data Exchange
