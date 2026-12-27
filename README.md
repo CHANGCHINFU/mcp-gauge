@@ -1,5 +1,65 @@
 # mcp-gauge — Verifiable facts for AI agents, pay-per-call via x402
 
+## Trustless Autonomous AI Circuit-Breaker Node
+
+**設定止損點・完全自動化放權 AI 煞停節點**
+
+Set your 4 stop-loss points, then delegate 100% to AI agents with zero trust and zero babysitting. The brakes are enforced before billing (HTTP `429` ahead of `402`) and on Base Mainnet smart contracts.
+
+### The 4 stop-loss points
+
+| # | Stop-loss | What it enforces |
+|---|---|---|
+| 1 | **Spend Stop-Loss** | Per-call / daily / monthly USDC caps. Over-cap calls get HTTP `429` **before** the `402` payment challenge, and the on-chain `TruthBearAgentVault` enforces the same caps. |
+| 2 | **Call-Count Stop-Loss** | Daily / monthly call caps, so an agent stuck in a loop cannot burn budget. Over-cap calls get HTTP `429`. |
+| 3 | **System-Anomaly Stop-Loss** | Stale data returns a **free** HTTP `200` auto-cutoff (`fail_safe_cutoff: true`, `charged: false`). On-chain, a stale beacon makes vault settlement revert with `BeaconStale()`, so nothing is billed during an outage. The vault owner can `pause()` instantly and `withdrawAll()` with no lockup. Monthly plans sit in a Base 7-day escrow that auto-refunds 100% of the USDC after 90 minutes of unresponsiveness (3 unanswered liveness challenges, 30 minutes apart). |
+| 4 | **Signal-Risk Stop-Loss** | 3 lights (`BLUE` / `YELLOW` / `RED`) × 8 selectable domains (`C0–C7`), via `/v2/pretrade-gate` or a direct on-chain read of `vault.shouldHalt()` / `beacon.latestState()`. |
+
+### Verified Base Mainnet contracts (chainId 8453, Sourcify `exact_match`)
+
+| Contract | Address | Explorer |
+|---|---|---|
+| `TruthBearBeaconV2` (latest `alertLevel`, `C0–C7` domain mask, 8-chain mask, `seq`, `updatedAt`, `windowHash`) | `0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb` | [BaseScan](https://basescan.org/address/0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb) |
+| `TruthBearAgentVaultFactory` (CREATE2 client-owned stop-loss vaults) | `0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E` | [BaseScan](https://basescan.org/address/0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E) |
+| `TruthBearEscrowFactory` V2.1 (7-day monthly escrow, 90-minute unresponsive auto-refund) | `0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9` | [BaseScan](https://basescan.org/address/0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9) |
+| Base receiving treasury | `0xB44Df23E9d8477d7EA4b8A32d2f9ae6b5590C42C` | [BaseScan](https://basescan.org/address/0xB44Df23E9d8477d7EA4b8A32d2f9ae6b5590C42C) |
+
+### Wave 2 endpoints (`https://api.truthbear.co`)
+
+| Endpoint | Cost | Purpose |
+|---|---|---|
+| `GET`/`POST /v2/pretrade-gate` (`?domains=C0,C2&veto_on=RED&max_stale_sec=4500&fail_mode=open`) | `$0.005` per fresh call; **free** HTTP `200` auto-cutoff if stale | Pre-trade brake: returns `ALLOW` / `REDUCE` / `HALT` plus `seq` and `window_hash` |
+| [`GET /v2/pretrade-gate/spec`](https://api.truthbear.co/v2/pretrade-gate/spec) | Free | Machine-readable schema |
+| [`GET /v2/stream`](https://api.truthbear.co/v2/stream) | Free | Public SSE signal stream (`seq`, `window_id`, `window_hash`, `base_l2_tx_hash`) |
+| [`GET /v2/quickstart?format=html`](https://api.truthbear.co/v2/quickstart?format=html) · [`/v2/quickstart.json`](https://api.truthbear.co/v2/quickstart.json) | Free | Quickstart guide and JSON |
+| [`GET /v2/trust`](https://api.truthbear.co/v2/trust) · [`/v2/trust.json`](https://api.truthbear.co/v2/trust.json) | Free | Public trust & accuracy ledger + Bitcoin OTS verification |
+| [`GET /v2/verify.json`](https://api.truthbear.co/v2/verify.json) | Free | Live window proof (`base_l2_tx_hash`, OTS block) |
+
+Gate parameters: `domains` = `ALL` or a comma list of `C0`..`C7` (default `ALL`); `veto_on` = `RED` (default: `YELLOW` → `REDUCE`, `RED` → `HALT`) or `YELLOW` (`YELLOW` or `RED` → `HALT`); `max_stale_sec` default `4500`; `fail_mode` = `open` (default: stale → `ALLOW` with `fail_safe_cutoff: true`, the bot decouples) or `closed` (stale → `HALT`).
+
+Domains: `C0` Macro & Sovereign Rates · `C1` Energy & Commodities · `C2` Supply Chain, Trade & Hydrology · `C3` Equities, Credit & 24/7 Shadow · `C4` Crypto, DeFi & 8-Chain Flow · `C5` Open-Circuit Domain · `C6` Geopolitics, Sanctions & Hazards · `C7` Corroboration-Only Domain.
+
+### Pricing
+
+| Plan | Price | Notes |
+|---|---|---|
+| Single call | `$0.005` | x402 USDC on Base / Solana / Sui |
+| Credit pack | `$1` | Prepaid credits |
+| Monthly | `$99` / `$299` | USDC locked 7 days in a deterministic Base `CREATE2` escrow, with 90-minute liveness auto-refund |
+| Stale / down signal | Free | Fail-safe cutoff, never `402` |
+
+### Plug-and-play examples
+
+- [`examples/hyperliquid_arbitrum_pretrade_gate.py`](./examples/hyperliquid_arbitrum_pretrade_gate.py) — Python drop-in for Hyperliquid / Arbitrum bots, with stale fail-safe cutoff and `seq` + `window_hash` idempotency
+- [`examples/BaseOnchainCircuitBreaker.sol`](./examples/BaseOnchainCircuitBreaker.sol) — Solidity direct on-chain read of `ITruthBearBeaconV2` + `ITruthBearAgentVault.shouldHalt()`, zero HTTP dependency
+- [`examples/solana_bot_gate.ts`](./examples/solana_bot_gate.ts) — TypeScript drop-in for Solana trading bots using SSE `/v2/stream` + `/v2/pretrade-gate`
+
+Informational structural risk telemetry only. Not investment, trading, or financial advice.
+
+---
+
+## mcp-gauge MCP server
+
 [![MCP server score](https://glama.ai/mcp/servers/CHANGCHINFU/mcp-gauge/badges/score.svg)](https://glama.ai/mcp/servers/CHANGCHINFU/mcp-gauge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Model Context Protocol](https://img.shields.io/badge/Model_Context_Protocol-server-blue)](https://modelcontextprotocol.io)
