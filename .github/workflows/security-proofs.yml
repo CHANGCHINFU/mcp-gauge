@@ -1,0 +1,82 @@
+# Ready-to-commit GitHub Actions workflow for Pillar 2 Technical Trust Proofs.
+# Covers: OpenSSF Scorecard, Slither static analysis, Foundry test/fuzz/invariant, and SLSA build provenance.
+name: Truth Bear Technical Trust & Security Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openssf-scorecard:
+    name: OpenSSF Scorecard
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@v2.4.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
+
+  solidity-slither-and-foundry:
+    name: Slither Static Analysis & Foundry Invariant/Fuzz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run Foundry Unit, Fuzz & Invariant Tests
+        run: |
+          if [ -d contracts ]; then
+            cd contracts && forge test --fuzz-runs 1024 -vvv
+          else
+            echo "No contracts directory in this repo root; skipping forge."
+          fi
+      - name: Run Slither Static Analysis
+        uses: crytic/slither-action@v0.4.0
+        with:
+          target: contracts
+          slither-args: '--exclude-dependencies --sarif slither-results.sarif'
+          fail-on: high
+        continue-on-error: false
+
+  slsa-provenance:
+    name: Build Release Artifact & SLSA Provenance Attestation
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build deterministic source digest
+        run: |
+          sha256sum aeml-x402/server.js aeml-x402/phase3/*.mjs aeml-x402/phase3/*.js > release-sha256.txt
+          cat release-sha256.txt
+      - name: Attest Build Provenance (SLSA)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-sha256.txt
