@@ -1,12 +1,10 @@
-# Ready-to-commit GitHub Actions workflow for Pillar 2 Technical Trust Proofs.
-# Covers: OpenSSF Scorecard, Slither static analysis, Foundry test/fuzz/invariant, and SLSA build provenance.
 name: Truth Bear Technical Trust & Security Proofs
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -27,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: ossf/scorecard-action@v2.4.0
+      - uses: ossf/scorecard-action@v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
@@ -46,17 +44,13 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
       - name: Run Foundry Unit, Fuzz & Invariant Tests
-        run: |
-          if [ -d contracts ]; then
-            cd contracts && forge test --fuzz-runs 1024 -vvv
-          else
-            echo "No contracts directory in this repo root; skipping forge."
-          fi
+        working-directory: contracts
+        run: forge test --fuzz-runs 1024 -vvv
       - name: Run Slither Static Analysis
-        uses: crytic/slither-action@v0.4.0
+        uses: crytic/slither-action@v0.4.2
         with:
           target: contracts
-          slither-args: '--exclude-dependencies --sarif slither-results.sarif'
+          slither-args: '--exclude-dependencies --filter-paths "test/" --sarif slither-results.sarif'
           fail-on: high
         continue-on-error: false
 
@@ -72,9 +66,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build deterministic source digest
+      - name: Install, Test & Build Deterministic Package
         run: |
-          sha256sum aeml-x402/server.js aeml-x402/phase3/*.mjs aeml-x402/phase3/*.js > release-sha256.txt
+          npm ci
+          npm test
+          npm run build
+      - name: Build deterministic source & artifact digest
+        run: |
+          sha256sum dist/* src/* contracts/src/TruthBearEscrow7d.sol package.json SECURITY.md > release-sha256.txt
           cat release-sha256.txt
       - name: Attest Build Provenance (SLSA)
         uses: actions/attest-build-provenance@v2
