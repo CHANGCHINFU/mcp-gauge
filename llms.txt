@@ -1,0 +1,16 @@
+# Truth Bear MCP & Circuit-Breaker SDK (mcp-gauge-x402)
+> Trustless Autonomous AI Circuit-Breaker Node across 8 chains (BTC, ETH, SOL, Base, Arbitrum, BSC, Tron, Sui).
+
+## Free Entrypoints (Zero USDC)
+- Free Deterministic Sandbox: https://api.truthbear.co/v2/sandbox
+- Pre-Trade Gate Spec: https://api.truthbear.co/v2/pretrade-gate/spec
+- Live Trust Ledger (1m 8-chain node + hourly window): https://api.truthbear.co/v2/trust
+- Public T+24h Proof Board: https://api.truthbear.co/v2/verify.json
+- Redacted Receipt Bundle Sample: https://api.truthbear.co/v2/receipt/sample
+- OpenAPI 3.1.0 Spec: https://api.truthbear.co/openapi.json
+
+## Hardcoded 7-Day On-Chain Escrow Guarantee (Base Mainnet)
+- TruthBearEscrowFactory V2.1: 0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9 (Sourcify exact_match)
+- Monthly plans lock USDC for 7 days with pro-rata refund and 90-minute 3-strike liveness self-refund.
+- Webhook Verification Header: X-TruthBear-Signature (HMAC-SHA256)
+- Trust Docs: https://truthbear.co/methodology | https://truthbear.co/security | https://truthbear.co/refund.html

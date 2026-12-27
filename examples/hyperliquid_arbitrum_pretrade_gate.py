@@ -9,8 +9,8 @@ Ask the brake before every order:
 - Fresh signal: $0.005 per call via x402 (USDC), or a $1 credit-pack / $99-$299 monthly key
   sent as "Authorization: Bearer <key>" or "X-TruthBear-Credit-Key: <key>".
 - Stale or down signal: FREE HTTP 200 with fail_safe_cutoff=true and charged=false.
-  fail_mode=open  -> action ALLOW (your bot decouples and uses its own risk rules)
-  fail_mode=closed -> action HALT
+  Live server enforces strict fail-safe action=HALT on stale/down signals (charged=false).
+  Try free deterministic replay first: GET https://api.truthbear.co/v2/sandbox
 - Spend / call-count caps: HTTP 429 before any 402 payment challenge (never charged).
 - Idempotency: the same (seq, window_hash) is the same hourly window; a repeat is flagged
   so the bot does not act on one window twice.
@@ -35,7 +35,7 @@ def auth_headers():
     return {"Authorization": "Bearer " + key} if key else {}
 
 
-def pretrade_gate(domains="C3,C4", veto_on="RED", max_stale_sec=4500, fail_mode="open", timeout=5):
+def pretrade_gate(domains="C3,C4", veto_on="RED", max_stale_sec=4200, fail_mode="closed", timeout=5):
     """Return a dict: action in ALLOW / REDUCE / HALT, plus duplicate_window and http_status."""
     query = urllib.parse.urlencode({
         "domains": domains, "veto_on": veto_on,

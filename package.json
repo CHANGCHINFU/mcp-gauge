@@ -2,7 +2,7 @@
   "name": "mcp-gauge-x402",
   "version": "1.0.5",
   "mcpName": "io.github.CHANGCHINFU/mcp-gauge",
-  "description": "Verify official facts before your AI agent acts — multi-source cross-validation with tamper-proof receipts on Bitcoin. 180+ signals (USGS/NOAA/SEC/EPA + more). x402 pay-per-call in USDC, no API key.",
+  "description": "Verify official facts before your AI agent acts \u2014 multi-source cross-validation with tamper-proof receipts on Bitcoin. 180+ signals (USGS/NOAA/SEC/EPA + more). x402 pay-per-call in USDC, no API key.",
   "type": "module",
   "bin": {
     "mcp-gauge-x402": "dist/index.js"
@@ -29,7 +29,8 @@
   "scripts": {
     "build": "tsup",
     "start": "node dist/index.js",
-    "dev": "node dist/index.js"
+    "dev": "node dist/index.js",
+    "test": "node --test test/smoke.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
