@@ -39,6 +39,15 @@ Gate parameters: `domains` = `ALL` or a comma list of `C0`..`C7` (default `ALL`)
 
 Domains: `C0` Macro & Sovereign Rates · `C1` Energy & Commodities · `C2` Supply Chain, Trade & Hydrology · `C3` Equities, Credit & 24/7 Shadow · `C4` Crypto, DeFi & 8-Chain Flow · `C5` Open-Circuit Domain · `C6` Geopolitics, Sanctions & Hazards · `C7` Corroboration-Only Domain.
 
+#### Two Canonical Entrypoints (V2 Default, V1 Test Fallback)
+
+There are exactly two main entrypoints, and both default to V2:
+
+1. **On-chain Base Mainnet (`chainId 8453`)**: read `TruthBearBeaconV2` `0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb` + `TruthBearAgentVaultFactory` `0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E` directly. If V2 is stale, this path fails safe to **HALT**. It never falls back to V1: the legacy `TruthBearBeacon` `0x32F85C4C9d94CeC86CbB61380644bd2DA051cB70` only emits event logs and stores no latest state, so it is kept for historical reference and compatibility testing only.
+2. **HTTP / x402 API (`https://api.truthbear.co`)**: V2 default is `GET`/`POST /v2/pretrade-gate` and `GET /v2/stream`. Fall back to V1 (`GET /gauge/status` and the legacy x402 compatibility routes, response marked `fallback_version: "v1"`) only when the V2 route or auth cannot be reached, or during explicit V1 fallback testing via [`GET /v2/pretrade-gate/fallback-check`](https://api.truthbear.co/v2/pretrade-gate/fallback-check) (free) or `/v2/pretrade-gate?fallback_test=v1`.
+
+**Strict fail-safe rule:** V1 fallback is only for route/login/client-compatibility fallback and fallback testing. When the signal data is stale or the server/feed is down, `fail_safe_cutoff: true` / `HALT` always takes precedence (free, `charged: false`). Never downgrade to a stale V1 cache to allow a trade. Normal `402` billing, `400` validation and `429` spend/call caps are unchanged.
+
 ### Pricing
 
 | Plan | Price | Notes |
