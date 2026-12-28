@@ -10,7 +10,7 @@ Do not test against live customer wallets or run volumetric denial-of-service tr
 
 | Contract | Address (`eip155:8453`) | Sourcify |
 | --- | --- | --- |
-| **TruthBearEscrowFactory V2.1** | `0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9` | https://repo.sourcify.dev/contracts/full_match/8453/0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9/ |
+| **TruthBearEscrowFactory V2.2** | `0xb1C12F794b76A1135963D749459db7c2E06878e1` | https://repo.sourcify.dev/contracts/full_match/8453/0xb1C12F794b76A1135963D749459db7c2E06878e1/ |
 | **TruthBearBeaconV2** | `0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb` | https://repo.sourcify.dev/contracts/full_match/8453/0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb/ |
 | **TruthBearAgentVaultFactory** | `0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E` | https://repo.sourcify.dev/contracts/full_match/8453/0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E/ |
 

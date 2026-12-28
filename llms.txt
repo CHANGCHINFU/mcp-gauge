@@ -10,7 +10,7 @@
 - OpenAPI 3.1.0 Spec: https://api.truthbear.co/openapi.json
 
 ## Hardcoded 7-Day On-Chain Escrow Guarantee (Base Mainnet)
-- TruthBearEscrowFactory V2.1: 0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9 (Sourcify exact_match)
+- TruthBearEscrowFactory V2.2: 0xb1C12F794b76A1135963D749459db7c2E06878e1 (Sourcify exact_match)
 - Monthly plans lock USDC for 7 days with pro-rata refund and 90-minute 3-strike liveness self-refund.
 - Webhook Verification Header: X-TruthBear-Signature (HMAC-SHA256)
 - Trust Docs: https://truthbear.co/methodology | https://truthbear.co/security | https://truthbear.co/refund.html

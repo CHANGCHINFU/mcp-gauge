@@ -21,7 +21,7 @@ Set your 4 stop-loss points, then delegate 100% to AI agents with zero trust and
 |---|---|---|
 | `TruthBearBeaconV2` (latest `alertLevel`, `C0–C7` domain mask, 8-chain mask, `seq`, `updatedAt`, `windowHash`) | `0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb` | [BaseScan](https://basescan.org/address/0x0cCf506E0d8782979Ad041765Df0cD20F22B7Ecb) |
 | `TruthBearAgentVaultFactory` (CREATE2 client-owned stop-loss vaults) | `0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E` | [BaseScan](https://basescan.org/address/0xAD2e371B2a01EACfaea1fA595C61f9F32c38fB6E) |
-| `TruthBearEscrowFactory` V2.1 (7-day monthly escrow, 90-minute unresponsive auto-refund) | `0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9` | [BaseScan](https://basescan.org/address/0x5D67e2B473E7902992A8f3b83AF0B7967a9E3Ba9) |
+| `TruthBearEscrowFactory` V2.2 (7-day monthly escrow, 90-minute unresponsive auto-refund) | `0xb1C12F794b76A1135963D749459db7c2E06878e1` | [BaseScan](https://basescan.org/address/0xb1C12F794b76A1135963D749459db7c2E06878e1) |
 | Base receiving treasury | `0xB44Df23E9d8477d7EA4b8A32d2f9ae6b5590C42C` | [BaseScan](https://basescan.org/address/0xB44Df23E9d8477d7EA4b8A32d2f9ae6b5590C42C) |
 
 ### Wave 2 endpoints (`https://api.truthbear.co`)

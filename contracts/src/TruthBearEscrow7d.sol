@@ -221,7 +221,9 @@ contract TruthBearOrderEscrow {
     /// M-1: refundAmount == 0 is rejected before unlockAt. After an expired 3-strike challenge, settlement is rejected.
     function settleRefund(uint256 refundAmount, uint256 usedAmount, uint256 deadline, bytes calldata sig) external {
         address c = _caller();
-        if (c != payer && c != usageSigner) revert UnauthorizedCaller();
+        // Sandbox Red-Team Fix A-1/A-2: Only payer may invoke settleRefund (with usageSigner's EIP-712 proof).
+        // Prevents compromised usageSigner from draining vault early via refundAmount=1 or bypassing openDispute().
+        if (c != payer) revert NotPayer();
         if (settled) revert AlreadySettled();
         if (pingCount == MAX_MISSED_PINGS && block.timestamp >= uint256(lastPingAt) + PING_INTERVAL) revert LivenessResponseExpired();
         if (refundAmount == 0 && block.timestamp < unlockAt) revert ZeroRefundBeforeUnlock();
